@@ -137,6 +137,7 @@ moon test --target all
 moon build --target native cmd/policy
 python scripts/check_cli.py
 python scripts/check_scenarios.py
+python scripts/check_verifier.py
 python scripts/check_package.py --target all
 ```
 
@@ -146,6 +147,7 @@ python scripts/check_package.py --target all
 - 差异反例使用独立解释器复核。小域穷举是实现证据，不是对任意策略的形式化证明。
 - 5 组场景有可审查的完整区域期望值，并用独立 Python 解释器复核反例与 23 个选定数据包；有限样本案例额外确认两个样本的动作均不变。场景报告写到 `_build/scenario-evidence.json`。
 - 打包检查核对实际源码 ZIP 的文件内容与许可文件，再在仓库之外创建独立调用项目，从解包内容编译和运行两个库示例；四目标共 8 次运行，结果写到 `_build/package-evidence.json`。
+- 提供不依赖 MoonBit 的 [独立反例检查器](docs/witness-verification.md)，核对数据包动作和命中规则；15 项检查覆盖正常报告和被篡改的反例。它只复核具体差异，不认证完整区域或等价性。
 
 公开自动检查覆盖 Linux 四个目标和 Windows native，并保存场景证据。[检查配置与复现方法](docs/ci.md) · [GitHub Actions 实际运行记录](https://github.com/QLULQ2/moonbit-policydiff/actions)。是否云端通过以具体运行结果为准。
 
@@ -170,6 +172,7 @@ python scripts/check_package.py --target all
 - [策略语义](docs/v0-scope.md) · [算法与正确性依据](docs/algorithm.md)
 - [输入格式与 CLI](docs/json-format.md) · [验证记录](docs/validation.md)
 - [库使用与打包验证](docs/library.md)
+- [独立反例复核](docs/witness-verification.md)
 - [性能基线](docs/performance.md) · [优化对照](docs/optimization.md)
 - [相关工作与参考来源](docs/references.md) · [开发说明](docs/development.md)
 - [与应用权限策略工具的定位比较](docs/related-work.md)

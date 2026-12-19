@@ -57,6 +57,7 @@ jobs:
           moon build --target native cmd/policy
           python scripts/check_cli.py
           python scripts/check_scenarios.py
+          python scripts/check_verifier.py
       - name: Save scenario evidence
         if: matrix.target == 'native'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -98,6 +99,8 @@ jobs:
           python scripts/check_cli.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python scripts/check_scenarios.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/check_verifier.py
       - name: Verify packaged library in an independent project
         run: python scripts/check_package.py --target native
       - name: Save package evidence

@@ -97,7 +97,7 @@ moon run --target native cmd/policy -- compare examples/before.json examples/aft
 
 | 退出码 | 含义 |
 | --- | --- |
-| 0 | 校验通过，或比较结果等价 |
+| 0 | 校验通过、单包查询成功，或比较结果等价 |
 | 1 | 不等价，发现行为差异；这是正常的分析结果 |
 | 2 | 文件读取、输入校验、命令参数或运行错误；错误信息在标准错误 |
 | 3 | 预算耗尽，结果未知且不完整 |
@@ -110,7 +110,7 @@ moon run --target native cmd/policy -- compare examples/before.json examples/aft
 
 地址区域输出为 `[起始地址, 结束地址]`；端口区域输出为数值闭区间。区域可能是输入 CIDR 切割后的范围，因此不强行输出为单个 CIDR。反例中的 `before`、`after` 各有 action、rule_id、position；命中默认动作时后两项为 null，规则位置从 1 开始。
 
-遮挡状态为 `unshadowed`（未遮挡）、`partial`（部分遮挡）、`full`（完全遮挡）；库接口支持缩小分析域，因此还有 `outside_domain`，命令行当前使用完整分析域。
+遮挡状态为 `unshadowed`（未遮挡）、`partial`（部分遮挡）、`full`（完全遮挡）；缩小分析域时还有 `outside_domain`，表示规则在指定域中没有匹配数据包。
 
 预算耗尽时，`verdict="unknown"`、`complete=false`、`reason="analysis_budget_exhausted"`，丢弃部分区域和遮挡信息。此时空数组不能解释为没有差异。
 

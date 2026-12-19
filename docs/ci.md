@@ -27,11 +27,14 @@ moon test --target all
 moon build --target native cmd/policy
 python scripts/check_cli.py
 python scripts/check_scenarios.py
+python scripts/check_verifier.py
 python scripts/check_package.py --target all
 ```
 
-JavaScript 测试需要 Node，两个 Python 检查脚本需要 Python 3.10+。当前测试数为 wasm/wasm-gc/js 各 35 项、native 36 项；数量是本版本记录，随新增测试改变。
+JavaScript 测试需要 Node，额外的 Python 检查脚本需要 Python 3.10+。当前测试数为 wasm/wasm-gc/js 各 35 项、native 36 项；数量是本版本记录，随新增测试改变。
 
 `check_scenarios.py` 使用 [examples/scenarios.json](../examples/scenarios.json) 中人工列出的期望值，核对完整差异区域、状态和命中规则，并生成 `_build/scenario-evidence.json`。CI 在 native 作业中上传该证据，执行失败则仍以失败状态报告，不把失败或未知计作通过。
 
 `check_package.py` 实际执行 `moon package`，核对源码包、许可证及文件内容，再在临时工作区用解包后的库编译运行独立调用项目。Linux 每个目标各运行两个示例，Windows 运行 native 的两个示例；结果保存在各作业的 `package-evidence-*` 产物中。它不发布软件包，具体范围和限制见 [库使用说明](library.md)。
+
+native 作业还运行 `check_verifier.py`：在临时目录用只依赖 Python 标准库的脚本核对真实反例，并确认修改数据包、规则、动作或范围会失败。15 项检查包括等价/未知报告不会被认证为等价，范围见 [独立复核说明](witness-verification.md)。

@@ -48,6 +48,9 @@ moon run --target native cmd/policy -- compare examples/before.json examples/aft
 # 查询单个数据包的动作与命中规则
 moon run --target native cmd/policy -- trace examples/after.json examples/packet.json --json
 
+# 解释一条规则被哪些前置规则实际遮挡
+moon run --target native cmd/policy -- shadow examples/shadow-union/policy.json target --json
+
 # 输出完整 JSON 报告
 moon run --target native cmd/policy -- compare examples/before.json examples/after.json --json
 ```
@@ -92,9 +95,11 @@ Windows 用户也可以双击 [run-compare.cmd](run-compare.cmd)，或在项目�
 
 [有限样本遗漏案例](examples/sample-gap/README.md) 展示另一处边界：仅检查 `.10`、`.200` 两个来源时没有观察到变化，集合分析却能找到未列入样本的 `.173` 新增阻断。它比较同一网络模型的不同检查范围，不是对其他权限引擎的运行对照。
 
+[联合遮挡案例](examples/shadow-union/README.md) 解释两个 /25 如何共同覆盖后面的 /24 规则，给出实际截走流量的规则、完整区域及代表包。已被更早规则覆盖的前置规则不会被误列为实际来源；这不等于自动删除建议。
+
 ## 库接口
 
-核心接口包括 `parse_policy`、`interpret`、`analyze`、`report_text` 和 `report_json`。`interpret` 对单个数据包返回动作与命中规则，`analyze` 返回双向差异区域、反例、遮挡状态和计算完整性。
+核心接口包括 `parse_policy`、`interpret`、`analyze`、`explain_rule` 和报告函数。`interpret` 对单个数据包返回动作与命中规则，`analyze` 返回双向差异区域、反例、遮挡状态和计算完整性；`explain_rule` 单独计算指定规则的实际遮挡来源与仍可到达的区域。
 
 可直接运行两个完整示例：
 
@@ -138,16 +143,18 @@ moon build --target native cmd/policy
 python scripts/check_cli.py
 python scripts/check_scenarios.py
 python scripts/check_verifier.py
+python scripts/check_shadow.py
 python scripts/check_package.py --target all
 ```
 
-- 本机验证中，wasm、wasm-gc、JavaScript 各 35 项测试通过，native 36 项通过；native 测试中包含 1 项额外的实验生成器测试。JavaScript 目标需要 Node，额外的 24 项 CLI 集成检查需要 Python。
+- 本机验证中，wasm、wasm-gc、JavaScript 各 41 项测试通过，native 42 项通过；native 测试中包含 1 项额外的实验生成器测试。JavaScript 目标需要 Node，额外的 24 项原有 CLI 集成检查和 14 项遮挡命令检查需要 Python。
 - 96 对确定性构造的策略，每对穷举完整的 512 个数据包小域，共 49,152 次对照，检查集合分析与独立逐包解释器是否一致。
 - 索引减法另与线性减法、直接成员判断对照；覆盖整数边界、规则联合遮挡、严格 JSON 校验和预算中断。
 - 差异反例使用独立解释器复核。小域穷举是实现证据，不是对任意策略的形式化证明。
 - 5 组场景有可审查的完整区域期望值，并用独立 Python 解释器复核反例与 23 个选定数据包；有限样本案例额外确认两个样本的动作均不变。场景报告写到 `_build/scenario-evidence.json`。
 - 打包检查核对实际源码 ZIP 的文件内容与许可文件，再在仓库之外创建独立调用项目，从解包内容编译和运行两个库示例；四目标共 8 次运行，结果写到 `_build/package-evidence.json`。
 - 提供不依赖 MoonBit 的 [独立反例检查器](docs/witness-verification.md)，核对数据包动作和命中规则；15 项检查覆盖正常报告和被篡改的反例。它只复核具体差异，不认证完整区域或等价性。
+- 遮挡解释对 64 份确定性策略的每条规则，在完整的 512 包小域逐一核对区域归属；文件检查另用独立 Python 解释器复核代表包与选定切片，结果保存到 `_build/shadow-evidence.json`。
 
 公开自动检查覆盖 Linux 四个目标和 Windows native，并保存场景证据。[检查配置与复现方法](docs/ci.md) · [GitHub Actions 实际运行记录](https://github.com/QLULQ2/moonbit-policydiff/actions)。是否云端通过以具体运行结果为准。
 
@@ -173,6 +180,7 @@ python scripts/check_package.py --target all
 - [输入格式与 CLI](docs/json-format.md) · [验证记录](docs/validation.md)
 - [库使用与打包验证](docs/library.md)
 - [独立反例复核](docs/witness-verification.md)
+- [规则遮挡解释](docs/shadow-explanation.md)
 - [性能基线](docs/performance.md) · [优化对照](docs/optimization.md)
 - [相关工作与参考来源](docs/references.md) · [开发说明](docs/development.md)
 - [与应用权限策略工具的定位比较](docs/related-work.md)

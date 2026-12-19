@@ -85,6 +85,14 @@ moon run --target native cmd/policy -- trace examples/after.json examples/packet
 
 查询成功返回 0，无论动作为 allow 还是 deny；错误返回 2。它只解释这个数据包的策略行为，不判定完整策略等价，也不发送网络探测。`parse_packet`、`packet_trace_json` 和 `packet_trace_text` 同时作为库接口提供。
 
+## 解释单条规则的遮挡
+
+```shell
+moon run --target native cmd/policy -- shadow examples/shadow-union/policy.json target --json
+```
+
+shadow 接收策略文件和规则 ID，支持 `--domain` 与两种预算选项。完成返回 0，输入错误返回 2，预算不足返回 3；完全遮挡仍是成功的计算结果。独立报告使用 `shadow_report_version=1`，包括实际截走流量的前置规则、区域、代表包，以及仍可到达目标规则的区域。详细语义和字段见 [遮挡解释](shadow-explanation.md)，不改变下面 compare 报告的版本与字段。
+
 ## 退出码与预算
 
 比较命令可添加 `--domain DOMAIN.json`，格式见 [domain.json](../examples/domain.json)：src、dst 为规范 CIDR 或单个 IPv4；sport、dport 为闭区间。所有四字段必填，不允许未知字段。协议域仍包含 TCP 和 UDP。
@@ -97,7 +105,7 @@ moon run --target native cmd/policy -- compare examples/before.json examples/aft
 
 | 退出码 | 含义 |
 | --- | --- |
-| 0 | 校验通过、单包查询成功，或比较结果等价 |
+| 0 | 校验通过、单包查询/遮挡解释完成，或比较结果等价 |
 | 1 | 不等价，发现行为差异；这是正常的分析结果 |
 | 2 | 文件读取、输入校验、命令参数或运行错误；错误信息在标准错误 |
 | 3 | 预算耗尽，结果未知且不完整 |

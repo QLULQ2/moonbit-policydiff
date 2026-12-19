@@ -60,11 +60,24 @@ moon run --target native cmd/policy -- compare examples/sample-gap/before.json e
 
 预期：两个样本都保持 allow → allow，但集合分析得到来源 `.173`、目标服务器 TCP 1883、来源端口不限的新增阻断，并生成未列入样本的反例。不能用两个样本无变化推导全域等价。详细过程及范围说明见 [sample-gap](sample-gap/README.md)。
 
+## 6. 解释两条前置规则的联合遮挡
+
+输入：[shadow-union/policy.json](shadow-union/policy.json)。两条实际生效的 /25 规则共同覆盖后面的 /24，另有一条已被更早规则遮挡的重复范围规则。
+
+```shell
+moon run --target native cmd/policy -- shadow examples/shadow-union/policy.json target --json
+```
+
+预期：目标完全遮挡，实际来源仅为第 1 条 lower 和第 3 条 upper，分别截走下半和上半网段；第 2 条 hidden-lower 不截走任何流量，不在来源列表中。每个来源都有区域和代表包，仍可到达目标的区域为空。完整解释与删除规则的风险示例见 [案例说明](shadow-union/README.md)。
+
+这个案例由 `python scripts/check_shadow.py` 单独验收，不计入下面 5 组策略比较场景的数量。
+
 ## 自动验收
 
 ```shell
 moon build --target native cmd/policy
 python scripts/check_scenarios.py
+python scripts/check_shadow.py
 ```
 
 可审查的期望值保存在 [scenarios.json](scenarios.json)。检查器将实际 JSON 报告与预先填写的完整差异区域、结论和部分遮挡状态对照，再通过独立 Python 逐包解释器复核反例和 23 个选定数据包的行为。sample-gap 还额外核对两个有限样本无变化，反例不在样本中。具体证据写到 `_build/scenario-evidence.json`；该文件是本地生成产物，不提交仓库，CI 会保存为运行产物。

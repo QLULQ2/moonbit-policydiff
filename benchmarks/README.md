@@ -65,3 +65,11 @@ disjoint 和 shadowed 每份策略分别为 16、64、256、1024 条规则；str
 `scripts/compare_optimization.py` 接受 `--baseline` 可执行文件、`--baseline-run` 基线普通测量目录、`--optimized-run` 当前普通测量目录，用固定种子打乱两版本的全部配置，默认每版本每组 5 次。它核对可执行文件哈希与既有普通测量记录，并逐次核对结果和运算等确定性指标。只有双方都完成时才输出耗时比；保留所有退化与未知记录。
 
 优化前核心快照和隔离重建方式见 `benchmarks/reference-v1/README.md`。历史源码哈希描述当次快照，后续代码变化不会重写历史记录。
+
+## 单条规则遮挡解释实验
+
+`moon build --release --target native cmd/policy` 后运行 `python scripts/benchmark_shadow.py`，对独立 shadow 命令测试 14 组配置，每组 3 次新进程。它测量包含文件读取与 JSON 输出的进程总耗时，不使用上面的纯 analyze 计时，也不采集内存峰值。
+
+输入为间隔来源、首条完全覆盖、四维交叉条带，核对完成状态、遮挡来源数量和重复间确定性；预算不足则保持未知。原始数据与说明见 [解释规模实验](results/20261219T162828Z-shadow/report.md)，语义及局限见 [遮挡解释](../docs/shadow-explanation.md)。
+
+新增解释功能后，原有 49 组 compare 配置以 `python scripts/benchmark.py --repeats 1 --label shadow-default-regression` 复跑，所有确定性指标与优化基线一致；[本轮记录](results/20261219T163042Z/report.md) 仅作为回归对照，不宣称新的加速比。

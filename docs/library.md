@@ -76,6 +76,12 @@ pkgtype(kind: "executable")
 
 `report_json` 和 `report_text` 应传入产生分析结果时使用的同一对策略。`observer` 是可选诊断回调，供阶段测量使用，不应依赖它改变输入或控制策略执行。完整类型和函数见 [公开接口](../pkg.generated.mbti)。
 
+## 解释指定规则的遮挡来源
+
+`explain_rule(policy, rule_id, domain~, max_operations~, max_boxes~)` 单独计算目标规则的实际遮挡来源。先检查返回值的 complete：完成后 blockers 给出实际首条命中的前置规则、区域与代表包，reachable 给出仍能到达目标规则的区域；预算耗尽时 status=None，部分结果丢弃。
+
+`shadow_report_json(result)` 和 `shadow_report_text(result)` 输出独立报告，不改动原有 analyze 和 compare 报告。它们解释流量归属，不计算最小覆盖集或安全删除方案。参数、状态、报告格式和案例见 [遮挡解释说明](shadow-explanation.md)。
+
 ## 打包与隔离调用验证
 
 在项目根目录运行：

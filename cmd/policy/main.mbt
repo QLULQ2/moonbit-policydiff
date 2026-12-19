@@ -81,6 +81,37 @@ async fn main {
         }
         0
       }
+      Explain(path, rule_id, json_output, operations, boxes, domain_path) => {
+        let policy = load_policy(path)
+        let domain = match domain_path {
+          None => @probe.full_domain()
+          Some(domain_path) => {
+            let text = @fs.read_text(domain_path[:]) catch {
+              error => fail("cannot read \{domain_path}: \{error}")
+            }
+            @probe.parse_domain(text) catch {
+              @probe.Invalid(message) => fail("\{domain_path}: \{message}")
+            }
+          }
+        }
+        let result = @probe.explain_rule(
+          policy,
+          rule_id,
+          domain~,
+          max_operations=operations,
+          max_boxes=boxes,
+        )
+        if json_output {
+          println(@probe.shadow_report_json(result).stringify(indent=2))
+        } else {
+          println(@probe.shadow_report_text(result))
+        }
+        if result.complete {
+          0
+        } else {
+          3
+        }
+      }
       Compare(old_path, new_path, json_output, operations, boxes) =>
         compare_files(old_path, new_path, json_output, operations, boxes, None)
       CompareInDomain(

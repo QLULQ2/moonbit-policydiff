@@ -17,6 +17,8 @@ pub fn cli_usage() -> String
 
 pub fn demo() -> Unit raise InputError
 
+pub fn explain_rule(Policy, String, domain? : Domain, max_operations? : Int32, max_boxes? : Int32) -> ShadowExplanation raise InputError
+
 pub fn format_ipv4(Int64) -> String raise InputError
 
 pub fn full_domain() -> Domain
@@ -42,6 +44,10 @@ pub fn region_contains(Region, Packet) -> Bool
 pub fn report_json(Analysis, Policy, Policy) -> @json.Json
 
 pub fn report_text(Analysis, Policy, Policy) -> String
+
+pub fn shadow_report_json(ShadowExplanation) -> @json.Json
+
+pub fn shadow_report_text(ShadowExplanation) -> String
 
 // Errors
 pub suberror InputError {
@@ -89,6 +95,7 @@ pub(all) enum Command {
   Trace(String, String, Bool)
   Compare(String, String, Bool, Int32, Int32)
   CompareInDomain(String, String, String, Bool, Int32, Int32)
+  Explain(String, String, Bool, Int32, Int32, String?)
 }
 
 #derive(Eq, @debug.Debug)
@@ -151,11 +158,33 @@ pub(all) struct Rule {
 }
 
 #derive(Eq, @debug.Debug)
+pub(all) struct RuleBlocker {
+  rule_id : String
+  position : Int32
+  action : Action
+  regions : Array[Region]
+  witness : Packet
+}
+
+#derive(Eq, @debug.Debug)
 pub(all) enum Shadow {
   Unshadowed
   Partial
   Full
   OutsideDomain
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ShadowExplanation {
+  domain : Domain
+  rule_id : String
+  position : Int32
+  complete : Bool
+  status : Shadow?
+  blockers : Array[RuleBlocker]
+  reachable : Array[Region]
+  reachable_witness : Packet?
+  stats : Stats
 }
 
 #derive(Eq, @debug.Debug)

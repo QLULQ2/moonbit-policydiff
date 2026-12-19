@@ -91,6 +91,15 @@ Windows 用户也可以双击 [run-compare.cmd](run-compare.cmd)，或在项目�
 
 核心接口包括 `parse_policy`、`interpret`、`analyze`、`report_text` 和 `report_json`。`interpret` 对单个数据包返回动作与命中规则，`analyze` 返回双向差异区域、反例、遮挡状态和计算完整性。
 
+可直接运行两个完整示例：
+
+```shell
+moon run --target native examples/library
+moon run --target native examples/packet-trace
+```
+
+第一个直接构造策略并输出差异报告，第二个查询具体数据包的命中规则；也可使用 wasm、wasm-gc 或 js 目标。独立项目的本地依赖配置与结果处理见 [库使用说明](docs/library.md)。
+
 在当前模块的子包中导入核心库：
 
 ```text
@@ -123,6 +132,7 @@ moon test --target all
 moon build --target native cmd/policy
 python scripts/check_cli.py
 python scripts/check_scenarios.py
+python scripts/check_package.py --target all
 ```
 
 - 本机验证中，wasm、wasm-gc、JavaScript 各 29 项测试通过，native 30 项通过；native 测试中包含 1 项额外的实验生成器测试。JavaScript 目标需要 Node，额外的 14 项 CLI 集成检查需要 Python。
@@ -130,6 +140,7 @@ python scripts/check_scenarios.py
 - 索引减法另与线性减法、直接成员判断对照；覆盖整数边界、规则联合遮挡、严格 JSON 校验和预算中断。
 - 差异反例使用独立解释器复核。小域穷举是实现证据，不是对任意策略的形式化证明。
 - 4 组场景有可审查的完整区域期望值，并用独立 Python 解释器复核反例与 16 个选定数据包；场景报告写到 `_build/scenario-evidence.json`。
+- 打包检查核对实际源码 ZIP 的文件内容与许可文件，再在仓库之外创建独立调用项目，从解包内容编译和运行两个库示例；四目标共 8 次运行，结果写到 `_build/package-evidence.json`。
 
 公开自动检查覆盖 Linux 四个目标和 Windows native，并保存场景证据。[检查配置与复现方法](docs/ci.md) · [GitHub Actions 实际运行记录](https://github.com/QLULQ2/moonbit-policydiff/actions)。是否云端通过以具体运行结果为准。
 
@@ -153,6 +164,7 @@ python scripts/check_scenarios.py
 
 - [策略语义](docs/v0-scope.md) · [算法与正确性依据](docs/algorithm.md)
 - [输入格式与 CLI](docs/json-format.md) · [验证记录](docs/validation.md)
+- [库使用与打包验证](docs/library.md)
 - [性能基线](docs/performance.md) · [优化对照](docs/optimization.md)
 - [相关工作与参考来源](docs/references.md) · [开发说明](docs/development.md)
 - [依赖与资料声明](THIRD_PARTY.md) · [自动检查](docs/ci.md)

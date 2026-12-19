@@ -134,3 +134,13 @@ CLI integration: 14 checks passed.
 第四组案例基于 AWS 官方网络 ACL 示例的入站 IPv4/TCP 规则手工映射，新增拒绝规则由本项目构造。未将其当作生产配置或真实 AWS 执行结果，来源和模型投影限制均在示例目录说明。
 
 新增公开 CI 配置，固定工具链版本，覆盖 Ubuntu 四目标与 Windows native；云端结果须以 Actions 实际运行记录为准。案例证据在 native 作业运行成功后保存为产物。许可证由维护者选定为 Apache-2.0，补充 LICENSE、NOTICE 与依赖/来源说明。
+
+## 第六阶段：独立项目复用与源码包检查
+
+增加两个实际可运行的库示例：`examples/library` 使用公开数据模型构造规则并计算完整差异，`examples/packet-trace` 使用 JSON 解析和单包解释接口，分别核对规则命中和默认动作。它们不依赖文件 IO，没有改变策略语义或增加核心单元测试计数。
+
+`scripts/check_package.py` 会实际运行 `moon package`，检查生成 ZIP 的安全路径、实现/接口/示例/许可文件、是否混入工具链或编译缓存，并逐文件核对包内容和源文件。然后在仓库外创建临时工作区，解包为独立库模块，创建另一个调用模块，只从包内复制两个示例；本地工作区依赖不指向原源码目录。
+
+本机 `python scripts/check_package.py --target all` 在 wasm、wasm-gc、JavaScript、native 上各完成两个示例，共 8 次，差异报告和单包解释输出均符合预期。四目标原有测试计数保持 29/29/29/30。记录保存在 `_build/package-evidence.json`，包括工具链、包哈希、逐文件哈希与实际输出。
+
+CI 增加 Linux 各目标和 Windows native 的同类检查，上传 `package-evidence-*`。具体云端结果仍以本次提交的 Actions 记录为准。此验证不调用 moon publish，不表示模块已上架 Mooncakes，也不保证整个工具链无需联网安装；标准库仍来自固定的工具链安装。

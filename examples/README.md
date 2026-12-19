@@ -2,6 +2,8 @@
 
 本目录提供三组构造场景和一组来自 AWS 官方网络 ACL 示例的手工映射。每组均有修改前后输入、运行命令、预期行为和解释；不依赖硬件或真实服务。
 
+需要直接调用库时，另有 [library](library/main.mbt) 与 [packet-trace](packet-trace/main.mbt) 两个可运行程序，分别展示策略比较与逐包规则解释；独立项目配置和打包检查见 [库使用说明](../docs/library.md)。这两个程序不增加策略场景的验收计数。
+
 在项目根目录安装好 MoonBit 后运行以下命令。比较不等价时退出码为 1，是正常的分析结果。Windows 也可用 `scripts/policy.ps1 compare ...`。
 
 ## 1. 防止规则顺序造成 MQTT 误阻断

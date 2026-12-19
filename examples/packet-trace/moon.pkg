@@ -1,0 +1,6 @@
+import {
+  "QLULQ2/policydiff" @policy,
+  "moonbitlang/core/json",
+}
+
+pkgtype(kind: "executable")

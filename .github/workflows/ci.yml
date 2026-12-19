@@ -43,6 +43,14 @@ jobs:
         run: |
           moon check --target ${{ matrix.target }} --deny-warn
           moon test --target ${{ matrix.target }}
+      - name: Verify packaged library in an independent project
+        run: python scripts/check_package.py --target ${{ matrix.target }}
+      - name: Save package evidence
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: package-evidence-linux-${{ matrix.target }}
+          path: _build/package-evidence.json
+          if-no-files-found: error
       - name: Build CLI and check scenarios
         if: matrix.target == 'native'
         run: |
@@ -90,6 +98,14 @@ jobs:
           python scripts/check_cli.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python scripts/check_scenarios.py
+      - name: Verify packaged library in an independent project
+        run: python scripts/check_package.py --target native
+      - name: Save package evidence
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: package-evidence-windows-native
+          path: _build/package-evidence.json
+          if-no-files-found: error
       - name: Save scenario evidence
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:

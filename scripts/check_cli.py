@@ -76,6 +76,22 @@ def main():
         packet_path.write_text(json.dumps(packet), encoding="utf-8")
         run(["trace", before, str(packet_path)], 2, False)
         run(["trace", before, str(Path(folder) / "missing.json")], 2, False)
+        domain_path = Path(folder) / "分析范围.json"
+        domain = dict(src="192.168.1.128/25", dst="192.168.1.20", sport=[0,65535], dport=[1883,1883])
+        domain_path.write_text(json.dumps(domain), encoding="utf-8")
+        result = run(["compare", before, after, "--domain", str(domain_path), "--json"], 0)
+        assert result["domain"]["bounds"]["src"] == ["192.168.1.128", "192.168.1.255"]
+        assert result["verdict"] == "equivalent" and result["complete"]
+        domain["src"] = "192.168.1.10"
+        domain_path.write_text(json.dumps(domain), encoding="utf-8")
+        result = run(["compare", before, after, "--domain", str(domain_path), "--json"], 1)
+        assert result["blocked"][0]["bounds"]["src"] == ["192.168.1.10"] * 2
+        result = run(["compare", before, after, "--domain", str(domain_path), "--max-operations", "0", "--json"], 3)
+        assert result["domain"]["bounds"]["src"] == ["192.168.1.10"] * 2 and not result["complete"]
+        domain["protocol"] = "tcp"
+        domain_path.write_text(json.dumps(domain), encoding="utf-8")
+        run(["compare", before, after, "--domain", str(domain_path)], 2, False)
+        run(["compare", before, after, "--domain", str(Path(folder) / "missing.json")], 2, False)
     print(f"CLI integration: {CHECKS} checks passed.")
 
 

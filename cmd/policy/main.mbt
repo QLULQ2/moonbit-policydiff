@@ -9,6 +9,43 @@ async fn load_policy(path : String) -> @probe.Policy {
 }
 
 ///|
+async fn compare_files(
+  old_path : String,
+  new_path : String,
+  json_output : Bool,
+  operations : Int32,
+  boxes : Int32,
+  domain_path : String?,
+) -> Int32 {
+  let old = load_policy(old_path)
+  let new = load_policy(new_path)
+  let domain = match domain_path {
+    None => @probe.full_domain()
+    Some(path) => {
+      let text = @fs.read_text(path[:]) catch {
+        error => fail("cannot read \{path}: \{error}")
+      }
+      @probe.parse_domain(text) catch {
+        @probe.Invalid(message) => fail("\{path}: \{message}")
+      }
+    }
+  }
+  let result = @probe.analyze(
+    old,
+    new,
+    domain~,
+    max_operations=operations,
+    max_boxes=boxes,
+  )
+  if json_output {
+    println(@probe.report_json(result, old, new).stringify(indent=2))
+  } else {
+    println(@probe.report_text(result, old, new))
+  }
+  @probe.analysis_exit_code(result)
+}
+
+///|
 async fn main {
   let code = try {
     let argv = @env.args()
@@ -44,22 +81,24 @@ async fn main {
         }
         0
       }
-      Compare(old_path, new_path, json_output, operations, boxes) => {
-        let old = load_policy(old_path)
-        let new = load_policy(new_path)
-        let result = @probe.analyze(
-          old,
-          new,
-          max_operations=operations,
-          max_boxes=boxes,
+      Compare(old_path, new_path, json_output, operations, boxes) =>
+        compare_files(old_path, new_path, json_output, operations, boxes, None)
+      CompareInDomain(
+        old_path,
+        new_path,
+        domain_path,
+        json_output,
+        operations,
+        boxes,
+      ) =>
+        compare_files(
+          old_path,
+          new_path,
+          json_output,
+          operations,
+          boxes,
+          Some(domain_path),
         )
-        if json_output {
-          println(@probe.report_json(result, old, new).stringify(indent=2))
-        } else {
-          println(@probe.report_text(result, old, new))
-        }
-        @probe.analysis_exit_code(result)
-      }
     }
   } catch {
     error => {

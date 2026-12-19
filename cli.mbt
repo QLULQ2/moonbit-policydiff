@@ -5,6 +5,7 @@ pub(all) enum Command {
   Validate(String, Bool)
   Trace(String, String, Bool)
   Compare(String, String, Bool, Int32, Int32)
+  CompareInDomain(String, String, String, Bool, Int32, Int32)
 }
 
 ///|
@@ -14,6 +15,7 @@ pub fn cli_usage() -> String {
     #|  policydiff validate POLICY.json [--json]
     #|  policydiff trace POLICY.json PACKET.json [--json]
     #|  policydiff compare BEFORE.json AFTER.json [--json] [--max-operations N] [--max-boxes N]
+    #|    可选：--domain DOMAIN.json（结论仅对该范围有效，协议域仍为 TCP/UDP）
     #|退出码：0=有效/等价/查询成功，1=不等价，2=输入或运行错误，3=预算耗尽/未知。
   )
 }
@@ -43,6 +45,7 @@ pub fn parse_command(argv : Array[String]) -> Command raise InputError {
   let mut json_output = false
   let mut operations = 1000000
   let mut boxes = 100000
+  let mut domain_path : String? = None
   let seen : Map[String, Bool] = Map([])
   let mut i = paths + 1
   while i < argv.length() {
@@ -54,6 +57,14 @@ pub fn parse_command(argv : Array[String]) -> Command raise InputError {
     if flag == "--json" {
       json_output = true
       i = i + 1
+    } else if command == "compare" && flag == "--domain" {
+      if i + 1 >= argv.length() ||
+        argv[i + 1] == "" ||
+        argv[i + 1].has_prefix("--") {
+        raise Invalid("--domain: missing domain file path")
+      }
+      domain_path = Some(argv[i + 1])
+      i = i + 2
     } else if command == "compare" &&
       (flag == "--max-operations" || flag == "--max-boxes") {
       if i + 1 >= argv.length() {
@@ -75,7 +86,11 @@ pub fn parse_command(argv : Array[String]) -> Command raise InputError {
   } else if command == "trace" {
     Trace(argv[1], argv[2], json_output)
   } else {
-    Compare(argv[1], argv[2], json_output, operations, boxes)
+    match domain_path {
+      None => Compare(argv[1], argv[2], json_output, operations, boxes)
+      Some(path) =>
+        CompareInDomain(argv[1], argv[2], path, json_output, operations, boxes)
+    }
   }
 }
 

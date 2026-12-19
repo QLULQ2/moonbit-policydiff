@@ -87,6 +87,14 @@ moon run --target native cmd/policy -- trace examples/after.json examples/packet
 
 ## 退出码与预算
 
+比较命令可添加 `--domain DOMAIN.json`，格式见 [domain.json](../examples/domain.json)：src、dst 为规范 CIDR 或单个 IPv4；sport、dport 为闭区间。所有四字段必填，不允许未知字段。协议域仍包含 TCP 和 UDP。
+
+```shell
+moon run --target native cmd/policy -- compare examples/before.json examples/after.json --domain examples/domain.json --json
+```
+
+这个例子的来源范围为 `.128～255`，两份策略在此域内等价，但在完整域中不等价。报告中的 domain 总是保留实际范围；文字输出也注明“仅对此范围有效”。预算耗尽时仍保留范围、返回未知。输入合法不代表完整域等价。库接口 `parse_domain` 提供相同的严格解析。
+
 | 退出码 | 含义 |
 | --- | --- |
 | 0 | 校验通过，或比较结果等价 |

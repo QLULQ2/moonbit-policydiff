@@ -7,7 +7,7 @@ GitHub Actions 配置见 [.github/workflows/ci.yml](../.github/workflows/ci.yml)
 | 环境 | 目标 | 检查 |
 | --- | --- | --- |
 | Ubuntu 24.04 | wasm、wasm-gc、js、native | 格式、无警告检查、对应目标的测试 |
-| Ubuntu 24.04 | native | 文件 CLI 构建、19 项集成检查、5 组场景验收 |
+| Ubuntu 24.04 | native | 文件 CLI 构建、24 项集成检查、5 组场景验收 |
 | Ubuntu 24.04 | 四个目标分别执行 | 打包清单检查、解包后独立项目编译运行两个库示例 |
 | Windows 2022 | native | 格式、无警告检查、测试、CLI 构建、集成和场景验收 |
 | Windows 2022 | native | 同样执行打包与独立项目调用检查 |
@@ -30,7 +30,7 @@ python scripts/check_scenarios.py
 python scripts/check_package.py --target all
 ```
 
-JavaScript 测试需要 Node，两个 Python 检查脚本需要 Python 3.10+。当前测试数为 wasm/wasm-gc/js 各 32 项、native 33 项；数量是本版本记录，随新增测试改变。
+JavaScript 测试需要 Node，两个 Python 检查脚本需要 Python 3.10+。当前测试数为 wasm/wasm-gc/js 各 35 项、native 36 项；数量是本版本记录，随新增测试改变。
 
 `check_scenarios.py` 使用 [examples/scenarios.json](../examples/scenarios.json) 中人工列出的期望值，核对完整差异区域、状态和命中规则，并生成 `_build/scenario-evidence.json`。CI 在 native 作业中上传该证据，执行失败则仍以失败状态报告，不把失败或未知计作通过。
 

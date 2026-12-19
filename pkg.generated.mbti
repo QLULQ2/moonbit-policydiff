@@ -31,6 +31,8 @@ pub fn packet_trace_text(Policy, Packet) -> String raise InputError
 
 pub fn parse_command(Array[String]) -> Command raise InputError
 
+pub fn parse_domain(String) -> Domain raise InputError
+
 pub fn parse_packet(String) -> Packet raise InputError
 
 pub fn parse_policy(String) -> Policy raise InputError
@@ -86,6 +88,7 @@ pub(all) enum Command {
   Validate(String, Bool)
   Trace(String, String, Bool)
   Compare(String, String, Bool, Int32, Int32)
+  CompareInDomain(String, String, String, Bool, Int32, Int32)
 }
 
 #derive(Eq, @debug.Debug)

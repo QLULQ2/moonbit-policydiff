@@ -160,3 +160,22 @@ pub fn parse_packet(text : String) -> Packet raise InputError {
   let dport = port_value(required(f, "dport"), "packet.dport")
   { src, dst, protocol, sport, dport, }
 }
+
+///|
+/// Four explicit closed ranges; the protocol domain is always TCP and UDP.
+pub fn parse_domain(text : String) -> Domain raise InputError {
+  let value = @json.parse(
+    text[:],
+    reject_duplicate_keys=true,
+    preserve_number_repr=true,
+  ) catch {
+    error => raise Invalid("invalid domain JSON: \{error}")
+  }
+  let f = object_fields(value, ["src", "dst", "sport", "dport"], "domain")
+  {
+    src: address_value(required(f, "src"), "domain.src"),
+    dst: address_value(required(f, "dst"), "domain.dst"),
+    sport: port_span(required(f, "sport"), "domain.sport"),
+    dport: port_span(required(f, "dport"), "domain.dport"),
+  }
+}

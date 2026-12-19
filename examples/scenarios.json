@@ -1,0 +1,367 @@
+[
+  {
+    "name": "mqtt-new-block",
+    "before": "examples/before.json",
+    "after": "examples/after.json",
+    "expected": {
+      "verdict": "different",
+      "complete": true,
+      "blocked": [
+        {
+          "bounds": {
+            "src": [
+              "192.168.1.0",
+              "192.168.1.127"
+            ],
+            "dst": [
+              "192.168.1.20",
+              "192.168.1.20"
+            ],
+            "sport": [
+              0,
+              65535
+            ],
+            "dport": [
+              1883,
+              1883
+            ]
+          },
+          "protocol": "tcp"
+        }
+      ],
+      "opened": [],
+      "after_shadow": [
+        {
+          "id": "new-deny",
+          "position": 1,
+          "status": "unshadowed"
+        },
+        {
+          "id": "new-allow",
+          "position": 2,
+          "status": "partial"
+        }
+      ]
+    },
+    "packets": [
+      {
+        "packet": {
+          "src": "192.168.1.10",
+          "dst": "192.168.1.20",
+          "sport": 50000,
+          "dport": 1883,
+          "protocol": "tcp"
+        },
+        "actions": [
+          "allow",
+          "deny"
+        ]
+      },
+      {
+        "packet": {
+          "src": "192.168.1.200",
+          "dst": "192.168.1.20",
+          "sport": 50000,
+          "dport": 1883,
+          "protocol": "tcp"
+        },
+        "actions": [
+          "allow",
+          "allow"
+        ]
+      },
+      {
+        "packet": {
+          "src": "192.168.1.10",
+          "dst": "192.168.1.20",
+          "sport": 50000,
+          "dport": 1884,
+          "protocol": "tcp"
+        },
+        "actions": [
+          "deny",
+          "deny"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "port-new-open",
+    "before": "examples/port-open/before.json",
+    "after": "examples/port-open/after.json",
+    "expected": {
+      "verdict": "different",
+      "complete": true,
+      "blocked": [],
+      "opened": [
+        {
+          "bounds": {
+            "src": [
+              "192.168.1.0",
+              "192.168.1.255"
+            ],
+            "dst": [
+              "192.168.1.20",
+              "192.168.1.20"
+            ],
+            "sport": [
+              0,
+              65535
+            ],
+            "dport": [
+              1884,
+              1884
+            ]
+          },
+          "protocol": "tcp"
+        }
+      ]
+    },
+    "packets": [
+      {
+        "packet": {
+          "src": "192.168.1.10",
+          "dst": "192.168.1.20",
+          "sport": 50000,
+          "dport": 1884,
+          "protocol": "tcp"
+        },
+        "actions": [
+          "deny",
+          "allow"
+        ]
+      },
+      {
+        "packet": {
+          "src": "192.168.1.10",
+          "dst": "192.168.1.20",
+          "sport": 50000,
+          "dport": 1883,
+          "protocol": "tcp"
+        },
+        "actions": [
+          "allow",
+          "allow"
+        ]
+      },
+      {
+        "packet": {
+          "src": "192.168.1.10",
+          "dst": "192.168.1.20",
+          "sport": 50000,
+          "dport": 1884,
+          "protocol": "udp"
+        },
+        "actions": [
+          "deny",
+          "deny"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cidr-refactor-equivalent",
+    "before": "examples/equivalent-split/before.json",
+    "after": "examples/equivalent-split/after.json",
+    "expected": {
+      "verdict": "equivalent",
+      "complete": true,
+      "blocked": [],
+      "opened": []
+    },
+    "packets": [
+      {
+        "packet": {
+          "src": "192.168.1.0",
+          "dst": "192.168.1.20",
+          "sport": 50000,
+          "dport": 1883,
+          "protocol": "tcp"
+        },
+        "actions": [
+          "allow",
+          "allow"
+        ]
+      },
+      {
+        "packet": {
+          "src": "192.168.1.127",
+          "dst": "192.168.1.20",
+          "sport": 50000,
+          "dport": 1883,
+          "protocol": "tcp"
+        },
+        "actions": [
+          "allow",
+          "allow"
+        ]
+      },
+      {
+        "packet": {
+          "src": "192.168.1.128",
+          "dst": "192.168.1.20",
+          "sport": 50000,
+          "dport": 1883,
+          "protocol": "tcp"
+        },
+        "actions": [
+          "allow",
+          "allow"
+        ]
+      },
+      {
+        "packet": {
+          "src": "192.168.1.255",
+          "dst": "192.168.1.20",
+          "sport": 50000,
+          "dport": 1883,
+          "protocol": "tcp"
+        },
+        "actions": [
+          "allow",
+          "allow"
+        ]
+      },
+      {
+        "packet": {
+          "src": "192.168.2.1",
+          "dst": "192.168.1.20",
+          "sport": 50000,
+          "dport": 1883,
+          "protocol": "tcp"
+        },
+        "actions": [
+          "deny",
+          "deny"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "aws-nacl-ssh-deny",
+    "before": "examples/aws-nacl/before.json",
+    "after": "examples/aws-nacl/after.json",
+    "expected": {
+      "verdict": "different",
+      "complete": true,
+      "blocked": [
+        {
+          "bounds": {
+            "src": [
+              "192.0.2.0",
+              "192.0.2.255"
+            ],
+            "dst": [
+              "0.0.0.0",
+              "255.255.255.255"
+            ],
+            "sport": [
+              0,
+              65535
+            ],
+            "dport": [
+              22,
+              22
+            ]
+          },
+          "protocol": "tcp"
+        }
+      ],
+      "opened": [],
+      "after_shadow": [
+        {
+          "id": "change-in-90",
+          "position": 1,
+          "status": "unshadowed"
+        },
+        {
+          "id": "aws-in-100",
+          "position": 2,
+          "status": "unshadowed"
+        },
+        {
+          "id": "aws-in-110",
+          "position": 3,
+          "status": "unshadowed"
+        },
+        {
+          "id": "aws-in-120",
+          "position": 4,
+          "status": "full"
+        },
+        {
+          "id": "aws-in-140",
+          "position": 5,
+          "status": "unshadowed"
+        }
+      ]
+    },
+    "packets": [
+      {
+        "packet": {
+          "src": "192.0.2.10",
+          "dst": "10.0.1.20",
+          "sport": 50000,
+          "dport": 22,
+          "protocol": "tcp"
+        },
+        "actions": [
+          "allow",
+          "deny"
+        ]
+      },
+      {
+        "packet": {
+          "src": "192.0.3.10",
+          "dst": "10.0.1.20",
+          "sport": 50000,
+          "dport": 22,
+          "protocol": "tcp"
+        },
+        "actions": [
+          "deny",
+          "deny"
+        ]
+      },
+      {
+        "packet": {
+          "src": "192.0.2.10",
+          "dst": "10.0.1.20",
+          "sport": 50000,
+          "dport": 443,
+          "protocol": "tcp"
+        },
+        "actions": [
+          "allow",
+          "allow"
+        ]
+      },
+      {
+        "packet": {
+          "src": "192.0.2.10",
+          "dst": "10.0.1.20",
+          "sport": 50000,
+          "dport": 22,
+          "protocol": "udp"
+        },
+        "actions": [
+          "deny",
+          "deny"
+        ]
+      },
+      {
+        "packet": {
+          "src": "198.51.100.10",
+          "dst": "10.0.1.20",
+          "sport": 50000,
+          "dport": 32768,
+          "protocol": "tcp"
+        },
+        "actions": [
+          "allow",
+          "allow"
+        ]
+      }
+    ]
+  }
+]

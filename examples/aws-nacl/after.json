@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "default": "deny",
+  "rules": [
+    {
+      "id": "change-in-90",
+      "src": "192.0.2.0/24",
+      "dst": "0.0.0.0/0",
+      "protocol": "tcp",
+      "sport": [
+        0,
+        65535
+      ],
+      "dport": [
+        22,
+        22
+      ],
+      "action": "deny"
+    },
+    {
+      "id": "aws-in-100",
+      "src": "0.0.0.0/0",
+      "dst": "0.0.0.0/0",
+      "protocol": "tcp",
+      "sport": [
+        0,
+        65535
+      ],
+      "dport": [
+        80,
+        80
+      ],
+      "action": "allow"
+    },
+    {
+      "id": "aws-in-110",
+      "src": "0.0.0.0/0",
+      "dst": "0.0.0.0/0",
+      "protocol": "tcp",
+      "sport": [
+        0,
+        65535
+      ],
+      "dport": [
+        443,
+        443
+      ],
+      "action": "allow"
+    },
+    {
+      "id": "aws-in-120",
+      "src": "192.0.2.0/24",
+      "dst": "0.0.0.0/0",
+      "protocol": "tcp",
+      "sport": [
+        0,
+        65535
+      ],
+      "dport": [
+        22,
+        22
+      ],
+      "action": "allow"
+    },
+    {
+      "id": "aws-in-140",
+      "src": "0.0.0.0/0",
+      "dst": "0.0.0.0/0",
+      "protocol": "tcp",
+      "sport": [
+        0,
+        65535
+      ],
+      "dport": [
+        32768,
+        65535
+      ],
+      "action": "allow"
+    }
+  ]
+}

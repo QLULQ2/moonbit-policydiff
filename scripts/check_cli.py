@@ -5,7 +5,8 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
-EXE = ROOT / "_build/native/debug/build/cmd/policy/policy.exe"
+PROGRAM_DIR = ROOT / "_build/native/debug/build/cmd/policy"
+EXE = next((p for p in [PROGRAM_DIR / "policy.exe", PROGRAM_DIR / "policy"] if p.is_file()), PROGRAM_DIR / "policy.exe")
 
 
 def run(args, code, json_output=True):

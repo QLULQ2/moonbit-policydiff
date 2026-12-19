@@ -17,6 +17,12 @@ PolicyDiff 当前采用四维闭区间盒子、精确集合运算与包围范围
 
 仓库不附带工具链或标准库源码，使用依赖时适用相应上游许可。
 
+## 公开配置示例
+
+[AWS 自定义网络 ACL 文档](https://docs.aws.amazon.com/vpc/latest/userguide/custom-network-acl.html) 的入站规则表用于建立 `examples/aws-nacl/` 的 IPv4/TCP 映射案例。规则顺序与无状态行为核对 [Network ACL basics](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html)。只采用列明的规则参数，自行编写变更与解释，未运行 AWS 环境。逐字段对应和范围见 [案例说明](../examples/aws-nacl/README.md)。
+
+项目自有代码和文档使用 Apache-2.0，外部资料及依赖仍适用各自授权，见 [THIRD_PARTY.md](../THIRD_PARTY.md)。
+
 ## 文档组织参考
 
 [CGYH/moonospf](https://github.com/CGYH/moonospf) 的 README 用于参考项目说明的组织：清晰的输入输出、可运行示例、验证方法与能力边界。PolicyDiff 的分析对象与其 OSPF 离线工具不同，未将该仓库列为实现依赖。

@@ -7,7 +7,7 @@ GitHub Actions 配置见 [.github/workflows/ci.yml](../.github/workflows/ci.yml)
 | 环境 | 目标 | 检查 |
 | --- | --- | --- |
 | Ubuntu 24.04 | wasm、wasm-gc、js、native | 格式、无警告检查、对应目标的测试 |
-| Ubuntu 24.04 | native | 文件 CLI 构建、14 项集成检查、4 组场景验收 |
+| Ubuntu 24.04 | native | 文件 CLI 构建、14 项集成检查、5 组场景验收 |
 | Ubuntu 24.04 | 四个目标分别执行 | 打包清单检查、解包后独立项目编译运行两个库示例 |
 | Windows 2022 | native | 格式、无警告检查、测试、CLI 构建、集成和场景验收 |
 | Windows 2022 | native | 同样执行打包与独立项目调用检查 |

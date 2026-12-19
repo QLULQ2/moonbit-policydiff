@@ -363,5 +363,144 @@
         ]
       }
     ]
+  },
+  {
+    "name": "sample-gap-single-host",
+    "before": "examples/sample-gap/before.json",
+    "after": "examples/sample-gap/after.json",
+    "sample_baseline": "examples/sample-gap/samples.json",
+    "expected": {
+      "verdict": "different",
+      "complete": true,
+      "blocked": [
+        {
+          "bounds": {
+            "src": [
+              "192.168.1.173",
+              "192.168.1.173"
+            ],
+            "dst": [
+              "192.168.1.20",
+              "192.168.1.20"
+            ],
+            "sport": [
+              0,
+              65535
+            ],
+            "dport": [
+              1883,
+              1883
+            ]
+          },
+          "protocol": "tcp"
+        }
+      ],
+      "opened": [],
+      "after_shadow": [
+        {
+          "id": "deny-single-host",
+          "position": 1,
+          "status": "unshadowed"
+        },
+        {
+          "id": "new-allow",
+          "position": 2,
+          "status": "partial"
+        }
+      ]
+    },
+    "packets": [
+      {
+        "packet": {
+          "src": "192.168.1.10",
+          "dst": "192.168.1.20",
+          "sport": 50000,
+          "dport": 1883,
+          "protocol": "tcp"
+        },
+        "actions": [
+          "allow",
+          "allow"
+        ]
+      },
+      {
+        "packet": {
+          "src": "192.168.1.200",
+          "dst": "192.168.1.20",
+          "sport": 50000,
+          "dport": 1883,
+          "protocol": "tcp"
+        },
+        "actions": [
+          "allow",
+          "allow"
+        ]
+      },
+      {
+        "packet": {
+          "src": "192.168.1.172",
+          "dst": "192.168.1.20",
+          "sport": 50000,
+          "dport": 1883,
+          "protocol": "tcp"
+        },
+        "actions": [
+          "allow",
+          "allow"
+        ]
+      },
+      {
+        "packet": {
+          "src": "192.168.1.173",
+          "dst": "192.168.1.20",
+          "sport": 50000,
+          "dport": 1883,
+          "protocol": "tcp"
+        },
+        "actions": [
+          "allow",
+          "deny"
+        ]
+      },
+      {
+        "packet": {
+          "src": "192.168.1.174",
+          "dst": "192.168.1.20",
+          "sport": 50000,
+          "dport": 1883,
+          "protocol": "tcp"
+        },
+        "actions": [
+          "allow",
+          "allow"
+        ]
+      },
+      {
+        "packet": {
+          "src": "192.168.1.173",
+          "dst": "192.168.1.20",
+          "sport": 50000,
+          "dport": 1884,
+          "protocol": "tcp"
+        },
+        "actions": [
+          "deny",
+          "deny"
+        ]
+      },
+      {
+        "packet": {
+          "src": "192.168.1.173",
+          "dst": "192.168.1.20",
+          "sport": 50000,
+          "dport": 1883,
+          "protocol": "udp"
+        },
+        "actions": [
+          "deny",
+          "deny"
+        ]
+      }
+    ]
   }
 ]

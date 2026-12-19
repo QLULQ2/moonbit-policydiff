@@ -31,10 +31,24 @@ def execute(case):
     report = json.loads(completed.stdout)
     for key, value in expected.items():
         assert report[key] == value, (case["name"], key, report[key], value)
+    sample_baseline = None
+    if "sample_baseline" in case:
+        samples = json.loads((ROOT / case["sample_baseline"]).read_text(encoding="utf-8"))
+        assert samples, "The limited-sample demonstration must contain requests"
+        decisions = [{"packet": p, "before": trace(old, p), "after": trace(new, p)} for p in samples]
+        changed = [d for d in decisions if d["before"]["action"] != d["after"]["action"]]
+        assert not changed, "This scenario must show samples that miss the change"
+        assert report["complete"] and report["verdict"] == "different"
+        assert any(report[key] for key in ["blocked", "opened"])
+        sample_baseline = {"file": case["sample_baseline"], "samples_checked": len(samples),
+                           "changed_samples": len(changed), "decisions": decisions,
+                           "scope": "listed_packets_only", "global_equivalence_claimed": False}
     for direction, actions in [("blocked", ("allow", "deny")), ("opened", ("deny", "allow"))]:
         witness = report[direction + "_witness"]
         assert (witness is not None) == bool(report[direction])
         if witness:
+            if sample_baseline is not None:
+                assert witness["packet"] not in samples, "Expected a witness outside the supplied samples"
             before = trace(old, witness["packet"])
             after = trace(new, witness["packet"])
             assert (before["action"], after["action"]) == actions
@@ -58,15 +72,19 @@ def execute(case):
                     hits += 1
             assert hits == (1 if item["actions"] == actions else 0), (case["name"], key, p)
         checked.append({"packet": item["packet"], "before": before, "after": after})
-    return {"name": case["name"], "report": report, "checked_packets": checked}
+    evidence = {"name": case["name"], "report": report, "checked_packets": checked}
+    if sample_baseline is not None:
+        evidence["sample_baseline"] = sample_baseline
+    return evidence
 
 
 def main():
+    target = ROOT / "_build/scenario-evidence.json"
+    target.unlink(missing_ok=True)
     if not EXE.is_file():
         raise SystemExit("Build the native CLI first: moon build --target native cmd/policy")
     cases = json.loads((ROOT / "examples/scenarios.json").read_text(encoding="utf-8"))
     results = [execute(case) for case in cases]
-    target = ROOT / "_build/scenario-evidence.json"
     target.write_text(json.dumps({"scenarios": results}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"Scenario acceptance: {len(results)} cases, {sum(len(r['checked_packets']) for r in results)} selected packets passed.")
     print(f"Evidence: {target.relative_to(ROOT)}")

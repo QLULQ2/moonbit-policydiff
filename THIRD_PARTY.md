@@ -18,6 +18,8 @@ PolicyDiff 自有代码和文档采用 [Apache-2.0](LICENSE)。依赖、引用�
 
 Batfish、APKeep、Differential Network Analysis 用作问题背景；MoonBit CLI 文档与 moonospf README 用作接口组织和说明结构参考。它们未被引入为本项目运行依赖，也未将其代码或论文内容作为本项目源码重新授权。对应链接与关系见 [参考来源](docs/references.md)。
 
+geniuszby/moon-policy-diff 的公开文档和代码用于生态内相关工作审阅；未复制源码或引入依赖。对照固定提交、范围和局限见 [定位比较](docs/related-work.md)。
+
 ## 开发工具
 
 Codex 用于辅助实现、测试与文档整理，具体说明见 [开发说明](docs/development.md)。GitHub Actions 中引用的 checkout、setup-python 操作通过固定提交运行，其自身的许可见对应上游仓库；源码仓库不附带这些操作的代码。

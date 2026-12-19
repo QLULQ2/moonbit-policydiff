@@ -1,6 +1,6 @@
 # 场景与可复核结果
 
-本目录提供三组构造场景和一组来自 AWS 官方网络 ACL 示例的手工映射。每组均有修改前后输入、运行命令、预期行为和解释；不依赖硬件或真实服务。
+本目录提供四组构造场景和一组来自 AWS 官方网络 ACL 示例的手工映射。每组均有修改前后输入、运行命令、预期行为和解释；不依赖硬件或真实服务。
 
 需要直接调用库时，另有 [library](library/main.mbt) 与 [packet-trace](packet-trace/main.mbt) 两个可运行程序，分别展示策略比较与逐包规则解释；独立项目配置和打包检查见 [库使用说明](../docs/library.md)。这两个程序不增加策略场景的验收计数。
 
@@ -50,6 +50,16 @@ moon run --target native cmd/policy -- compare examples/aws-nacl/before.json exa
 
 预期：在原先允许来源 `192.0.2.0/24` 的 SSH 规则前，插入同一来源的 TCP 22 拒绝规则后，该网段的 SSH 新增阻断；原 SSH 放行规则完全遮挡。HTTP、HTTPS 和临时端口放行规则保持原行为。
 
+## 5. 未被人工请求列出的单地址变更
+
+输入：[before](sample-gap/before.json)、[after](sample-gap/after.json)，人工样本为 [samples.json](sample-gap/samples.json)。修改前放行 `/24`，修改后在前面插入只拒绝 `.173` 的规则；样本只列 `.10` 与 `.200`。
+
+```shell
+moon run --target native cmd/policy -- compare examples/sample-gap/before.json examples/sample-gap/after.json --json
+```
+
+预期：两个样本都保持 allow → allow，但集合分析得到来源 `.173`、目标服务器 TCP 1883、来源端口不限的新增阻断，并生成未列入样本的反例。不能用两个样本无变化推导全域等价。详细过程及范围说明见 [sample-gap](sample-gap/README.md)。
+
 ## 自动验收
 
 ```shell
@@ -57,6 +67,6 @@ moon build --target native cmd/policy
 python scripts/check_scenarios.py
 ```
 
-可审查的期望值保存在 [scenarios.json](scenarios.json)。检查器将实际 JSON 报告与预先填写的完整差异区域、结论和部分遮挡状态对照，再通过独立 Python 逐包解释器复核反例和 16 个选定数据包的行为。具体证据写到 `_build/scenario-evidence.json`；该文件是本地生成产物，不提交仓库，CI 会保存为运行产物。
+可审查的期望值保存在 [scenarios.json](scenarios.json)。检查器将实际 JSON 报告与预先填写的完整差异区域、结论和部分遮挡状态对照，再通过独立 Python 逐包解释器复核反例和 23 个选定数据包的行为。sample-gap 还额外核对两个有限样本无变化，反例不在样本中。具体证据写到 `_build/scenario-evidence.json`；该文件是本地生成产物，不提交仓库，CI 会保存为运行产物。
 
 选定数据包检查不构成完整输入空间证明；完整差异来自 MoonBit 的精确集合运算，实现验证还包括测试中的小域穷举。

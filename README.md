@@ -1,6 +1,6 @@
 # PolicyDiff
 
-使用 MoonBit 实现的网络访问策略语义差异分析与反例生成工具。
+使用 MoonBit 实现的网络 ACL（访问控制规则）语义差异分析与反例生成工具。
 
 输入修改前后的两份 JSON 策略，PolicyDiff 找出新增阻断、新增放行和规则遮挡，并生成具体数据包，解释两边分别命中了哪条规则。适用于访问规则变更检查、策略回归测试，以及顺序匹配规则的教学与实验。
 
@@ -87,6 +87,8 @@ Windows 用户也可以双击 [run-compare.cmd](run-compare.cmd)，或在项目�
 
 每组的完整过程见 [场景说明](examples/README.md)，包括输入、命令、预期区域与解释。另提供 [AWS 官方网络 ACL 示例的手工映射](examples/aws-nacl/README.md)，记录来源、字段对应关系和不支持的语义；它不是生产环境配置或 AWS 导入功能。
 
+[有限样本遗漏案例](examples/sample-gap/README.md) 展示另一处边界：仅检查 `.10`、`.200` 两个来源时没有观察到变化，集合分析却能找到未列入样本的 `.173` 新增阻断。它比较同一网络模型的不同检查范围，不是对其他权限引擎的运行对照。
+
 ## 库接口
 
 核心接口包括 `parse_policy`、`interpret`、`analyze`、`report_text` 和 `report_json`。`interpret` 对单个数据包返回动作与命中规则，`analyze` 返回双向差异区域、反例、遮挡状态和计算完整性。
@@ -139,7 +141,7 @@ python scripts/check_package.py --target all
 - 96 对确定性构造的策略，每对穷举完整的 512 个数据包小域，共 49,152 次对照，检查集合分析与独立逐包解释器是否一致。
 - 索引减法另与线性减法、直接成员判断对照；覆盖整数边界、规则联合遮挡、严格 JSON 校验和预算中断。
 - 差异反例使用独立解释器复核。小域穷举是实现证据，不是对任意策略的形式化证明。
-- 4 组场景有可审查的完整区域期望值，并用独立 Python 解释器复核反例与 16 个选定数据包；场景报告写到 `_build/scenario-evidence.json`。
+- 5 组场景有可审查的完整区域期望值，并用独立 Python 解释器复核反例与 23 个选定数据包；有限样本案例额外确认两个样本的动作均不变。场景报告写到 `_build/scenario-evidence.json`。
 - 打包检查核对实际源码 ZIP 的文件内容与许可文件，再在仓库之外创建独立调用项目，从解包内容编译和运行两个库示例；四目标共 8 次运行，结果写到 `_build/package-evidence.json`。
 
 公开自动检查覆盖 Linux 四个目标和 Windows native，并保存场景证据。[检查配置与复现方法](docs/ci.md) · [GitHub Actions 实际运行记录](https://github.com/QLULQ2/moonbit-policydiff/actions)。是否云端通过以具体运行结果为准。
@@ -167,6 +169,7 @@ python scripts/check_package.py --target all
 - [库使用与打包验证](docs/library.md)
 - [性能基线](docs/performance.md) · [优化对照](docs/optimization.md)
 - [相关工作与参考来源](docs/references.md) · [开发说明](docs/development.md)
+- [与应用权限策略工具的定位比较](docs/related-work.md)
 - [依赖与资料声明](THIRD_PARTY.md) · [自动检查](docs/ci.md)
 
 网络策略验证和语义差异分析已有成熟研究。PolicyDiff 是限定策略模型下的 MoonBit 实现，当前未声称提出新的网络验证理论或复现相关系统的全部能力。

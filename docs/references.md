@@ -10,6 +10,10 @@
 
 PolicyDiff 当前采用四维闭区间盒子、精确集合运算与包围范围树，另以逐包解释器和小域穷举复核。规则遮挡、行为差异及反例生成不作为新发明主张；实现细节与证据见 [算法说明](algorithm.md)、[验证记录](validation.md) 和 [优化报告](optimization.md)。
 
+## MoonBit 生态内的相关项目
+
+[geniuszby/moon-policy-diff](https://github.com/geniuszby/moon-policy-diff) 是应用授权和发布审查方向的相关项目，包含请求域、属性组合、租户约束及回归功能。已核对提交固定的公开源码，未执行该项目或验证其发布包；它不作为本项目依赖。双方共同点、语义与覆盖方式的区别，以及各自限制见 [定位比较](related-work.md)。
+
 ## 工具链与依赖
 
 - [MoonBit 工具链与标准库](https://www.moonbitlang.com/download)：核心计算使用标准库数据结构、JSON 与 BigInt；文件 CLI 使用标准库实验性 async/fs 接口，实验计时使用标准库单调时钟。项目未引入第三方 MoonBit 模块。

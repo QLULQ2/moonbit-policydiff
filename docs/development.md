@@ -9,3 +9,5 @@
 源代码、示例、测试和实验记录保存在仓库中。工具链、编译产物和本地缓存由 `.gitignore` 排除。历史实验保留当时的模块名、工具链版本和源码哈希，不随后续重命名修改。
 
 复核产品行为可按 README 运行测试和示例；性能实验使用 `scripts/benchmark.ps1`，方法与环境说明见 [benchmarks/README.md](../benchmarks/README.md)。不同机器或工具链版本可能得到不同耗时，不能把某次合成实验当作普遍性能保证。
+
+GitHub Actions 的运行配置见 [自动检查说明](ci.md)。可审查的场景期望和数据来源在 [examples/](../examples/README.md) 中维护；构造样例、官方配置示例映射和生产配置须明确区分。

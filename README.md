@@ -85,6 +85,8 @@ Windows 用户也可以双击 [run-compare.cmd](run-compare.cmd)，或在项目�
 | 检查端口范围扩大 | [before](examples/port-open/before.json) / [after](examples/port-open/after.json) | TCP 1884 新增放行，1883 保持允许 |
 | 检查策略重构是否改变行为 | [before](examples/equivalent-split/before.json) / [after](examples/equivalent-split/after.json) | 一个 /24 拆成两个 /25，行为等价 |
 
+每组的完整过程见 [场景说明](examples/README.md)，包括输入、命令、预期区域与解释。另提供 [AWS 官方网络 ACL 示例的手工映射](examples/aws-nacl/README.md)，记录来源、字段对应关系和不支持的语义；它不是生产环境配置或 AWS 导入功能。
+
 ## 库接口
 
 核心接口包括 `parse_policy`、`interpret`、`analyze`、`report_text` 和 `report_json`。`interpret` 对单个数据包返回动作与命中规则，`analyze` 返回双向差异区域、反例、遮挡状态和计算完整性。
@@ -117,16 +119,19 @@ fn main {
 ```shell
 moon fmt --check
 moon check --target native
-moon test
-moon test --target native
+moon test --target all
 moon build --target native cmd/policy
 python scripts/check_cli.py
+python scripts/check_scenarios.py
 ```
 
-- 核心默认目标下 29 项测试、native 下 30 项测试通过；native 测试中包含 1 项额外的实验生成器测试。CLI 集成检查另有 14 项，需要 Python。
+- 本机验证中，wasm、wasm-gc、JavaScript 各 29 项测试通过，native 30 项通过；native 测试中包含 1 项额外的实验生成器测试。JavaScript 目标需要 Node，额外的 14 项 CLI 集成检查需要 Python。
 - 96 对确定性构造的策略，每对穷举完整的 512 个数据包小域，共 49,152 次对照，检查集合分析与独立逐包解释器是否一致。
 - 索引减法另与线性减法、直接成员判断对照；覆盖整数边界、规则联合遮挡、严格 JSON 校验和预算中断。
 - 差异反例使用独立解释器复核。小域穷举是实现证据，不是对任意策略的形式化证明。
+- 4 组场景有可审查的完整区域期望值，并用独立 Python 解释器复核反例与 16 个选定数据包；场景报告写到 `_build/scenario-evidence.json`。
+
+公开自动检查覆盖 Linux 四个目标和 Windows native，并保存场景证据。[检查配置与复现方法](docs/ci.md) · [GitHub Actions 实际运行记录](https://github.com/QLULQ2/moonbit-policydiff/actions)。是否云端通过以具体运行结果为准。
 
 详细命令、环境和覆盖范围见 [验证记录](docs/validation.md)。性能实验包含 49 组输入与预算配置，并保留原始样本及前后对照。规则的重叠结构会显著影响成本，不能仅用规则条数描述处理能力；数据、复现方法和限制见 [优化报告](docs/optimization.md) 与 [实验说明](benchmarks/README.md)。
 
@@ -150,9 +155,10 @@ python scripts/check_cli.py
 - [输入格式与 CLI](docs/json-format.md) · [验证记录](docs/validation.md)
 - [性能基线](docs/performance.md) · [优化对照](docs/optimization.md)
 - [相关工作与参考来源](docs/references.md) · [开发说明](docs/development.md)
+- [依赖与资料声明](THIRD_PARTY.md) · [自动检查](docs/ci.md)
 
 网络策略验证和语义差异分析已有成熟研究。PolicyDiff 是限定策略模型下的 MoonBit 实现，当前未声称提出新的网络验证理论或复现相关系统的全部能力。
 
 ## 许可证
 
-当前尚未指定项目许可证。
+项目采用 [Apache License 2.0](LICENSE)。版权与项目声明见 [NOTICE](NOTICE)，依赖和参考资料说明见 [THIRD_PARTY.md](THIRD_PARTY.md)。

@@ -25,7 +25,13 @@ pub fn interpret(Policy, Packet) -> Trace raise InputError
 
 pub fn ipv4(String) -> Int64 raise InputError
 
+pub fn packet_trace_json(Policy, Packet) -> @json.Json raise InputError
+
+pub fn packet_trace_text(Policy, Packet) -> String raise InputError
+
 pub fn parse_command(Array[String]) -> Command raise InputError
+
+pub fn parse_packet(String) -> Packet raise InputError
 
 pub fn parse_policy(String) -> Policy raise InputError
 
@@ -78,6 +84,7 @@ pub(all) enum AnalysisPhase {
 pub(all) enum Command {
   Help
   Validate(String, Bool)
+  Trace(String, String, Bool)
   Compare(String, String, Bool, Int32, Int32)
 }
 

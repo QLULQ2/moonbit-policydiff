@@ -73,6 +73,18 @@ IPv4 八位组不接受前导零。CIDR 的主机位必须为零，例如 `192.1
 
 建议先把第一组 after.json 的拒绝规则移到放行规则后面，再比较：应变为等价，并发现拒绝规则完全遮挡。
 
+## 查询具体数据包
+
+`trace` 读取一份策略和一个五字段数据包，返回动作、规则 ID 和从 1 开始的位置。没有命中规则时使用默认动作，规则字段为 null。
+
+```shell
+moon run --target native cmd/policy -- trace examples/after.json examples/packet.json --json
+```
+
+数据包格式见 [packet.json](../examples/packet.json)：src、dst 必须是单个 IPv4，protocol 仅为 tcp 或 udp，sport、dport 为单个 0～65535 整数字面量。五字段均必填，未知与重复字段报错，不接受网段、端口范围或 any 协议。
+
+查询成功返回 0，无论动作为 allow 还是 deny；错误返回 2。它只解释这个数据包的策略行为，不判定完整策略等价，也不发送网络探测。`parse_packet`、`packet_trace_json` 和 `packet_trace_text` 同时作为库接口提供。
+
 ## 退出码与预算
 
 | 退出码 | 含义 |

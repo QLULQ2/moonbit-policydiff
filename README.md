@@ -45,6 +45,9 @@ moon run --target native cmd/policy -- validate examples/before.json
 # 比较两份策略，输出区域、反例和规则遮挡
 moon run --target native cmd/policy -- compare examples/before.json examples/after.json
 
+# 查询单个数据包的动作与命中规则
+moon run --target native cmd/policy -- trace examples/after.json examples/packet.json --json
+
 # 输出完整 JSON 报告
 moon run --target native cmd/policy -- compare examples/before.json examples/after.json --json
 ```
@@ -137,7 +140,7 @@ python scripts/check_scenarios.py
 python scripts/check_package.py --target all
 ```
 
-- 本机验证中，wasm、wasm-gc、JavaScript 各 29 项测试通过，native 30 项通过；native 测试中包含 1 项额外的实验生成器测试。JavaScript 目标需要 Node，额外的 14 项 CLI 集成检查需要 Python。
+- 本机验证中，wasm、wasm-gc、JavaScript 各 32 项测试通过，native 33 项通过；native 测试中包含 1 项额外的实验生成器测试。JavaScript 目标需要 Node，额外的 19 项 CLI 集成检查需要 Python。
 - 96 对确定性构造的策略，每对穷举完整的 512 个数据包小域，共 49,152 次对照，检查集合分析与独立逐包解释器是否一致。
 - 索引减法另与线性减法、直接成员判断对照；覆盖整数边界、规则联合遮挡、严格 JSON 校验和预算中断。
 - 差异反例使用独立解释器复核。小域穷举是实现证据，不是对任意策略的形式化证明。

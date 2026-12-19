@@ -132,3 +132,31 @@ pub fn parse_policy(text : String) -> Policy raise InputError {
   validate_policy(policy)
   policy
 }
+
+///|
+/// A concrete five-field packet; addresses must be individual IPv4 values.
+pub fn parse_packet(text : String) -> Packet raise InputError {
+  let value = @json.parse(
+    text[:],
+    reject_duplicate_keys=true,
+    preserve_number_repr=true,
+  ) catch {
+    error => raise Invalid("invalid packet JSON: \{error}")
+  }
+  let f = object_fields(
+    value,
+    ["src", "dst", "protocol", "sport", "dport"],
+    "packet",
+  )
+  let src = ipv4(string_value(required(f, "src"), "packet.src"))
+  let dst = ipv4(string_value(required(f, "dst"), "packet.dst"))
+  let protocol = match
+    string_value(required(f, "protocol"), "packet.protocol") {
+    "tcp" => Tcp
+    "udp" => Udp
+    _ => raise Invalid("packet.protocol: expected tcp or udp")
+  }
+  let sport = port_value(required(f, "sport"), "packet.sport")
+  let dport = port_value(required(f, "dport"), "packet.dport")
+  { src, dst, protocol, sport, dport, }
+}

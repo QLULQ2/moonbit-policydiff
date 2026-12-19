@@ -3,6 +3,7 @@
 pub(all) enum Command {
   Help
   Validate(String, Bool)
+  Trace(String, String, Bool)
   Compare(String, String, Bool, Int32, Int32)
 }
 
@@ -10,9 +11,10 @@ pub(all) enum Command {
 pub fn cli_usage() -> String {
   (
     #|用法：
-    #|  policy-probe validate POLICY.json [--json]
-    #|  policy-probe compare BEFORE.json AFTER.json [--json] [--max-operations N] [--max-boxes N]
-    #|退出码：0=有效/等价，1=不等价，2=输入或运行错误，3=预算耗尽/未知。
+    #|  policydiff validate POLICY.json [--json]
+    #|  policydiff trace POLICY.json PACKET.json [--json]
+    #|  policydiff compare BEFORE.json AFTER.json [--json] [--max-operations N] [--max-boxes N]
+    #|退出码：0=有效/等价/查询成功，1=不等价，2=输入或运行错误，3=预算耗尽/未知。
   )
 }
 
@@ -25,7 +27,7 @@ pub fn parse_command(argv : Array[String]) -> Command raise InputError {
   let command = argv[0]
   let paths = if command == "validate" {
     1
-  } else if command == "compare" {
+  } else if command == "compare" || command == "trace" {
     2
   } else {
     raise Invalid("unknown command: \{command}")
@@ -70,6 +72,8 @@ pub fn parse_command(argv : Array[String]) -> Command raise InputError {
   }
   if command == "validate" {
     Validate(argv[1], json_output)
+  } else if command == "trace" {
+    Trace(argv[1], argv[2], json_output)
   } else {
     Compare(argv[1], argv[2], json_output, operations, boxes)
   }

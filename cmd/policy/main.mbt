@@ -29,6 +29,21 @@ async fn main {
         }
         0
       }
+      Trace(policy_path, packet_path, json_output) => {
+        let policy = load_policy(policy_path)
+        let text = @fs.read_text(packet_path[:]) catch {
+          error => fail("cannot read \{packet_path}: \{error}")
+        }
+        let packet = @probe.parse_packet(text) catch {
+          @probe.Invalid(message) => fail("\{packet_path}: \{message}")
+        }
+        if json_output {
+          println(@probe.packet_trace_json(policy, packet).stringify(indent=2))
+        } else {
+          println(@probe.packet_trace_text(policy, packet))
+        }
+        0
+      }
       Compare(old_path, new_path, json_output, operations, boxes) => {
         let old = load_policy(old_path)
         let new = load_policy(new_path)

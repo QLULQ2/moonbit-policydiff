@@ -73,6 +73,36 @@ fn trace_json(t : Trace) -> Json {
 }
 
 ///|
+/// A single-packet lookup does not make a full-domain equivalence claim.
+pub fn packet_trace_json(
+  policy : Policy,
+  packet : Packet,
+) -> Json raise InputError {
+  let trace = interpret(policy, packet)
+  {
+    "trace_version": 1,
+    "scope": "single_packet",
+    "packet": {
+      "src": @json.to_json(format_ipv4(packet.src)),
+      "dst": @json.to_json(format_ipv4(packet.dst)),
+      "sport": @json.to_json(packet.sport.to_int()),
+      "dport": @json.to_json(packet.dport.to_int()),
+      "protocol": @json.to_json(protocol_name(packet.protocol)),
+    },
+    "decision": trace_json(trace),
+  }
+}
+
+///|
+pub fn packet_trace_text(
+  policy : Policy,
+  packet : Packet,
+) -> String raise InputError {
+  let trace = interpret(policy, packet)
+  "\{packet_label(packet)}\n\{trace_label(trace)}\n范围：仅此数据包的策略匹配结果，不代表实际连接状态。"
+}
+
+///|
 fn counterexample_json(w : Counterexample?) -> Json {
   match w {
     None => @json.null

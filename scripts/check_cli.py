@@ -7,11 +7,14 @@ import tempfile
 ROOT = Path(__file__).resolve().parent.parent
 PROGRAM_DIR = ROOT / "_build/native/debug/build/cmd/policy"
 EXE = next((p for p in [PROGRAM_DIR / "policy.exe", PROGRAM_DIR / "policy"] if p.is_file()), PROGRAM_DIR / "policy.exe")
+CHECKS = 0
 
 
 def run(args, code, json_output=True):
+    global CHECKS
     result = subprocess.run([str(EXE), *args], cwd=ROOT, capture_output=True)
     assert result.returncode == code, (args, result.returncode, result.stderr)
+    CHECKS += 1
     if json_output:
         assert not result.stderr, result.stderr
         return json.loads(result.stdout)
@@ -58,7 +61,22 @@ def main():
         path.write_text("{", encoding="utf-8")
         run(["validate", str(path)], 2, False)
         run(["validate", str(Path(folder) / "missing.json")], 2, False)
-    print("CLI integration: 14 checks passed.")
+        packet_path = Path(folder) / "数据包.json"
+        packet = dict(src="192.168.1.10", dst="192.168.1.20", protocol="tcp", sport=50000, dport=1883)
+        packet_path.write_text(json.dumps(packet), encoding="utf-8")
+        result = run(["trace", before, str(packet_path), "--json"], 0)
+        assert result["scope"] == "single_packet" and result["decision"] == dict(action="allow", rule_id="old-allow", position=1)
+        result = run(["trace", after, str(packet_path), "--json"], 0)
+        assert result["decision"]["rule_id"] == "new-deny" and result["decision"]["action"] == "deny"
+        packet["dport"] = 1884
+        packet_path.write_text(json.dumps(packet), encoding="utf-8")
+        result = run(["trace", before, str(packet_path), "--json"], 0)
+        assert result["decision"] == dict(action="deny", rule_id=None, position=None)
+        packet["protocol"] = "any"
+        packet_path.write_text(json.dumps(packet), encoding="utf-8")
+        run(["trace", before, str(packet_path)], 2, False)
+        run(["trace", before, str(Path(folder) / "missing.json")], 2, False)
+    print(f"CLI integration: {CHECKS} checks passed.")
 
 
 if __name__ == "__main__":

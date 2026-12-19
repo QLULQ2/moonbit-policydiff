@@ -4,7 +4,7 @@
 
 双击根目录 `run-compare.cmd`，比较 `examples/before.json` 和 `examples/after.json`。用文本编辑器修改这两个文件，保存后再次运行，即可查看你修改的规则产生的行为差异。
 
-也可以在 `D:\Moonbit` 打开 PowerShell，运行：
+也可以在项目根目录打开 PowerShell，运行：
 
 ```powershell
 # 校验一份策略

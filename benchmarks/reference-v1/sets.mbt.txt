@@ -1,0 +1,143 @@
+// Internal boxes have exactly four axes, in src/dst/sport/dport order.
+
+///|
+priv struct Box {
+  axes : Array[Span]
+  protocol : Protocol
+}
+
+///|
+priv struct Budget {
+  max_operations : Int32
+  max_boxes : Int32
+  mut operations : Int32
+  mut peak_boxes : Int32
+}
+
+///|
+priv suberror Exhausted
+
+///|
+fn tick(b : Budget) -> Unit raise Exhausted {
+  if b.operations >= b.max_operations {
+    raise Exhausted
+  }
+  b.operations = b.operations + 1
+}
+
+///|
+fn append_box(out : Array[Box], box : Box, b : Budget) -> Unit raise Exhausted {
+  if out.length() >= b.max_boxes {
+    raise Exhausted
+  }
+  out.push(box)
+  if out.length() > b.peak_boxes {
+    b.peak_boxes = out.length()
+  }
+}
+
+///|
+fn box_of(d : Domain, p : Protocol) -> Box {
+  { axes: [d.src, d.dst, d.sport, d.dport], protocol: p, }
+}
+
+///|
+fn intersection(a : Box, b : Box, budget : Budget) -> Box? raise Exhausted {
+  tick(budget)
+  if a.protocol != b.protocol {
+    return None
+  }
+  let axes : Array[Span] = []
+  for i = 0; i < 4; i = i + 1 {
+    let lo = if a.axes[i].lo > b.axes[i].lo {
+      a.axes[i].lo
+    } else {
+      b.axes[i].lo
+    }
+    let hi = if a.axes[i].hi < b.axes[i].hi {
+      a.axes[i].hi
+    } else {
+      b.axes[i].hi
+    }
+    if lo > hi {
+      return None
+    }
+    axes.push({ lo, hi, })
+  }
+  Some({ axes, protocol: a.protocol, })
+}
+
+// Peel off at most two slabs per axis. The retained core shrinks to the
+// intersection; emitted slabs are disjoint, and together equal a minus b.
+
+///|
+fn subtract_box(
+  a : Box,
+  b : Box,
+  budget : Budget,
+) -> Array[Box] raise Exhausted {
+  let out : Array[Box] = []
+  match intersection(a, b, budget) {
+    None => append_box(out, a, budget)
+    Some(hit) => {
+      let core = a.axes.copy()
+      for i = 0; i < 4; i = i + 1 {
+        if core[i].lo < hit.axes[i].lo {
+          let slab = core.copy()
+          slab[i] = { lo: core[i].lo, hi: hit.axes[i].lo - 1L, }
+          append_box(out, { axes: slab, protocol: a.protocol, }, budget)
+          core[i] = { lo: hit.axes[i].lo, hi: core[i].hi, }
+        }
+        if core[i].hi > hit.axes[i].hi {
+          let slab = core.copy()
+          slab[i] = { lo: hit.axes[i].hi + 1L, hi: core[i].hi, }
+          append_box(out, { axes: slab, protocol: a.protocol, }, budget)
+          core[i] = { lo: core[i].lo, hi: hit.axes[i].hi, }
+        }
+      }
+    }
+  }
+  out
+}
+
+///|
+fn difference(
+  a : Array[Box],
+  b : Array[Box],
+  budget : Budget,
+) -> Array[Box] raise Exhausted {
+  let mut remaining = a
+  for cut in b {
+    let next : Array[Box] = []
+    for box in remaining {
+      for piece in subtract_box(box, cut, budget) {
+        append_box(next, piece, budget)
+      }
+    }
+    remaining = next
+    if remaining.is_empty() {
+      break
+    }
+  }
+  remaining
+}
+
+///|
+fn box_contains(box : Box, p : Packet) -> Bool {
+  p.protocol == box.protocol &&
+  in_span(p.src, box.axes[0]) &&
+  in_span(p.dst, box.axes[1]) &&
+  in_span(p.sport, box.axes[2]) &&
+  in_span(p.dport, box.axes[3])
+}
+
+///|
+fn choose(box : Box) -> Packet {
+  {
+    src: box.axes[0].lo,
+    dst: box.axes[1].lo,
+    sport: box.axes[2].lo,
+    dport: box.axes[3].lo,
+    protocol: box.protocol,
+  }
+}

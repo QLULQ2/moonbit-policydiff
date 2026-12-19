@@ -1,0 +1,5 @@
+import {
+  "QLULQ2/policydiff" @probe,
+}
+
+pkgtype(kind: "executable")

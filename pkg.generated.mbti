@@ -1,0 +1,179 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "QLULQ2/policydiff"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn address(String) -> Span raise InputError
+
+pub fn analysis_exit_code(Analysis) -> Int32
+
+pub fn analyze(Policy, Policy, domain? : Domain, max_operations? : Int32, max_boxes? : Int32, observer? : ((AnalysisPhase, Int32) -> Unit)?) -> Analysis raise InputError
+
+pub fn cli_usage() -> String
+
+pub fn demo() -> Unit raise InputError
+
+pub fn format_ipv4(Int64) -> String raise InputError
+
+pub fn full_domain() -> Domain
+
+pub fn interpret(Policy, Packet) -> Trace raise InputError
+
+pub fn ipv4(String) -> Int64 raise InputError
+
+pub fn parse_command(Array[String]) -> Command raise InputError
+
+pub fn parse_policy(String) -> Policy raise InputError
+
+pub fn region_contains(Region, Packet) -> Bool
+
+pub fn report_json(Analysis, Policy, Policy) -> @json.Json
+
+pub fn report_text(Analysis, Policy, Policy) -> String
+
+// Errors
+pub suberror InputError {
+  Invalid(String)
+}
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Action {
+  Allow
+  Deny
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Analysis {
+  domain : Domain
+  verdict : Verdict
+  complete : Bool
+  blocked : Array[Region]
+  opened : Array[Region]
+  blocked_witness : Counterexample?
+  opened_witness : Counterexample?
+  before_shadow : Array[Shadow]
+  after_shadow : Array[Shadow]
+  stats : Stats
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum AnalysisPhase {
+  Validation
+  CompileBefore
+  ShadowBefore
+  CompileAfter
+  ShadowAfter
+  BlockedDifference
+  OpenedDifference
+  Result
+  Finished
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Command {
+  Help
+  Validate(String, Bool)
+  Compare(String, String, Bool, Int32, Int32)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Counterexample {
+  packet : Packet
+  before : Trace
+  after : Trace
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Domain {
+  src : Span
+  dst : Span
+  sport : Span
+  dport : Span
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Packet {
+  src : Int64
+  dst : Int64
+  sport : Int64
+  dport : Int64
+  protocol : Protocol
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Policy {
+  rules : Array[Rule]
+  default_action : Action
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Protocol {
+  Tcp
+  Udp
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ProtocolMatch {
+  Only(Protocol)
+  Both
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Region {
+  bounds : Domain
+  protocol : Protocol
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Rule {
+  id : String
+  src : Span
+  dst : Span
+  sport : Span
+  dport : Span
+  protocol : ProtocolMatch
+  action : Action
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Shadow {
+  Unshadowed
+  Partial
+  Full
+  OutsideDomain
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Span {
+  lo : Int64
+  hi : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Stats {
+  operations : Int32
+  peak_collection_boxes : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Trace {
+  action : Action
+  rule_id : String?
+  position : Int32?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Verdict {
+  Equivalent
+  Different
+  Unknown
+}
+
+// Type aliases
+
+// Traits

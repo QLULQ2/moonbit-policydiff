@@ -1,0 +1,10 @@
+import {
+  "QLULQ2/policydiff" @probe,
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/bench" @clock,
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "native"
